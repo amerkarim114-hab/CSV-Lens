@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSV Lens | Eng Amer Karim</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;background:#f6f8fb;color:#12202f}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 6px #0001;overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid #eef1f5;text-align:left;font-size:.9rem}th{background:#f0f4f9}textarea{width:100%;box-sizing:border-box;font-family:monospace}</style></head><body>
+<h1>CSV Lens</h1><p>Drop a CSV and get a data-quality profile: types, missing values, duplicates, statistics, outliers. The file never leaves your device. By Eng Amer Karim.</p>
+<div class="card"><input type="file" id="f" accept=".csv,.tsv,.txt"><p>or paste:</p><textarea id="t" rows="6">name,age,city
+Ali,21,Cairo
+Sara,,Giza
+Omar,35,Cairo
+Omar,35,Cairo</textarea><button id="go">Profile</button></div><div class="card" id="out"></div>
+<script src="lib.js"></script><script>
+const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),n=x=>Number.isInteger(x)?x:x.toFixed(3);
+function run(){const p=CsvLens.profile($('t').value);$('out').innerHTML=`<p><b>${p.rows}</b> rows, <b>${p.columns.length}</b> columns, <b>${p.duplicateRows||0}</b> duplicate rows, <b>${p.raggedRows||0}</b> rows with wrong column count</p><table><tr><th>Column</th><th>Type</th><th>Filled</th><th>Missing</th><th>Unique</th><th>Summary</th></tr>`+p.columns.map(c=>`<tr><td>${e(c.name)}</td><td>${c.type}</td><td>${c.count}</td><td>${c.missing}</td><td>${c.unique}</td><td>${c.type==='number'?`min ${n(c.min)}, median ${n(c.median)}, mean ${n(c.mean)}, max ${n(c.max)}, sd ${n(c.sd)}, outliers ${c.outliers}`:c.top.map(([k,v])=>e(k)+' ('+v+')').join(', ')}</td></tr>`).join('')+'</table>'}
+$('go').onclick=run;$('f').onchange=ev=>{const r=new FileReader();r.onload=()=>{$('t').value=r.result;run()};r.readAsText(ev.target.files[0])};run();
+</script></body></html>
