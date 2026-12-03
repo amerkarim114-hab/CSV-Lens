@@ -1,0 +1,15 @@
+const C=require('./lib.js'),a=require('assert');
+a.deepStrictEqual(C.parseCSV('a,b\n1,"x,y"\n2,"he said ""hi"""\n'),[['a','b'],['1','x,y'],['2','he said "hi"']]);
+a.deepStrictEqual(C.parseCSV('a;b\r\n1;2'),[['a','b'],['1','2']]);
+a.deepStrictEqual(C.parseCSV('a,b\n"line1\nline2",3'),[['a','b'],['line1\nline2','3']]);
+const p=C.profile('id,score,grade,date,pass\n1,10,A,2026-01-01,yes\n2,20,B,2026-01-02,no\n3,30,A,2026-01-03,yes\n4,40,A,2026-01-04,yes\n5,1000,C,2026-01-05,NA\n5,1000,C,2026-01-05,NA\n6,,B,2026-01-06,no\n');
+a.strictEqual(p.rows,7);a.strictEqual(p.duplicateRows,1);a.strictEqual(p.raggedRows,0);
+const c=Object.fromEntries(p.columns.map(x=>[x.name,x]));
+a.strictEqual(c.score.type,'number');a.strictEqual(c.score.missing,1);a.strictEqual(c.score.count,6);
+a.strictEqual(c.score.min,10);a.strictEqual(c.score.max,1000);a.strictEqual(c.score.median,35);a.ok(Math.abs(c.score.mean-(10+20+30+40+2000)/6)<1e-9);
+a.strictEqual(c.score.outliers,0);
+a.strictEqual(c.grade.type,'text');a.deepStrictEqual(c.grade.top[0],['A',3]);
+a.strictEqual(c.date.type,'date');a.strictEqual(c.pass.type,'boolean');a.strictEqual(c.pass.missing,2);a.strictEqual(c.id.type,'number');
+a.strictEqual(C.profile('a,b\n1\n').raggedRows,1);a.strictEqual(C.profile('').rows,0);
+a.strictEqual(C.profile('x\n1\n2\n3\n4\n5\n100\n').columns[0].outliers,1);
+console.log('csv-lens: all tests passed');
