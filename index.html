@@ -10,4 +10,5 @@ Omar,35,Cairo</textarea><button id="go">Profile</button></div><div class="card" 
 const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),n=x=>Number.isInteger(x)?x:x.toFixed(3);
 function run(){const p=CsvLens.profile($('t').value);$('out').innerHTML=`<p><b>${p.rows}</b> rows, <b>${p.columns.length}</b> columns, <b>${p.duplicateRows||0}</b> duplicate rows, <b>${p.raggedRows||0}</b> rows with wrong column count</p><table><tr><th>Column</th><th>Type</th><th>Filled</th><th>Missing</th><th>Unique</th><th>Summary</th></tr>`+p.columns.map(c=>`<tr><td>${e(c.name)}</td><td>${c.type}</td><td>${c.count}</td><td>${c.missing}</td><td>${c.unique}</td><td>${c.type==='number'?`min ${n(c.min)}, median ${n(c.median)}, mean ${n(c.mean)}, max ${n(c.max)}, sd ${n(c.sd)}, outliers ${c.outliers}`:c.top.map(([k,v])=>e(k)+' ('+v+')').join(', ')}</td></tr>`).join('')+'</table>'}
 $('go').onclick=run;$('f').onchange=ev=>{const r=new FileReader();r.onload=()=>{$('t').value=r.result;run()};r.readAsText(ev.target.files[0])};run();
-</script></body></html>
+</script><p style="text-align:center;font-size:12px;margin:12px 0"><a href="https://eng-amer-karim.vercel.app" style="color:inherit">Eng Amer Karim</a></p>
+</body></html>
